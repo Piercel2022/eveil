@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMS Simple - Gestion des Ebooks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-active {
+            border-bottom: 3px solid #3B82F6;
+            color: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">📚 CMS - Gestion des Ebooks</h1>
+            <p class="text-gray-600">Gérez facilement vos produits, catégories et paramètres</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow-md mb-8">
+            <div class="flex border-b border-gray-200">
+                <button onclick="switchTab('products')" id="tab-products" class="tab-active px-6 py-4 font-semibold transition-colors">
+                    Produits
+                </button>
+                <button onclick="switchTab('bundles')" id="tab-bundles" class="px-6 py-4 font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                    Bundles
+                </button>
+                <button onclick="switchTab('settings')" id="tab-settings" class="px-6 py-4 font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                    Paramètres
+                </button>
+                <button onclick="switchTab('export')" id="tab-export" class="px-6 py-4 font-semibold text-gray-600 hover:text-blue-600 transition-colors">
+                    Import/Export
+                </button>
+            </div>
+
+            <!-- Contenu des tabs -->
+            <div class="p-6">
+                <!-- TAB PRODUITS -->
+                <div id="content-products" class="tab-content">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Liste des Produits</h2>
+                        <button onclick="addNewProduct()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors">
+                            + Nouveau Produit
+                        </button>
+                    </div>
+
+                    <div id="products-list" class="space-y-4">
+                        <!-- Les produits seront affichés ici via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB BUNDLES -->
+                <div id="content-bundles" class="tab-content hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Packs Promotionnels</h2>
+                        <button onclick="addNewBundle()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-colors">
+                            + Nouveau Bundle
+                        </button>
+                    </div>
+
+                    <div id="bundles-list" class="space-y-4">
+                        <!-- Les bundles seront affichés ici -->
+                    </div>
+                </div>
+
+                <!-- TAB SETTINGS -->
+                <div id="content-settings" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Paramètres du Site</h2>
+                    
+                    <form id="settings-form" class="space-y-6 max-w-2xl">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nom du site</label>
+                            <input type="text" id="setting-siteName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Slogan</label>
+                            <input type="text" id="setting-tagline" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Titre Hero Section</label>
+                            <input type="text" id="setting-heroTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Sous-titre Hero Section</label>
+                            <textarea id="setting-heroSubtitle" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email support</label>
+                            <input type="email" id="setting-supportEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <button type="button" onclick="saveSettings()" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors">
+                            💾 Sauvegarder les paramètres
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TAB EXPORT -->
+                <div id="content-export" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Import / Export des Données</h2>
+                    
+                    <div class="space-y-6 max-w-2xl">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                            <h3 class="font-bold text-blue-900 mb-2">📥 Exporter les données</h3>
+                            <p class="text-blue-800 text-sm mb-4">Téléchargez toutes vos données au format JSON</p>
+                            <button onclick="exportData()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors">
+                                Télécharger products.json
+                            </button>
+                        </div>
+
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+                            <h3 class="font-bold text-green-900 mb-2">📤 Importer les données</h3>
+                            <p class="text-green-800 text-sm mb-4">Chargez un fichier products.json existant</p>
+                            <input type="file" id="import-file" accept=".json" class="mb-4">
+                            <button onclick="importData()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors">
+                                Importer le fichier
+                            </button>
+                        </div>
+
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                            <h3 class="font-bold text-yellow-900 mb-2">⚠️ Important</h3>
+                            <p class="text-yellow-800 text-sm">
+                                Après toute modification, pensez à télécharger le fichier products.json et à le replacer dans votre projet pour que les changements soient visibles sur le site.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Édition Produit -->
+    <div id="product-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
+                <h3 class="text-2xl font-bold text-gray-900" id="modal-title">Nouveau Produit</h3>
+                <button onclick="closeProductModal()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                    <span class="text-2xl text-gray-600">×</span>
+                </button>
+            </div>
+
+            <form id="product-form" class="p-6 space-y-4">
+                <input type="hidden" id="product-id">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
+                        <input type="text" id="product-title" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Sous-titre *</label>
+                        <input type="text" id="product-subtitle" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Catégorie *</label>
+                        <select id="product-category" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="adultes">Adultes</option>
+                            <option value="jeunes">Jeunes 15-25</option>
+                            <option value="enfants">Enfants 6-14</option>
+                            <option value="parents">Parents</option>
+                            <option value="entrepreneurs">Entrepreneurs</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Disponibilité *</label>
+                        <select id="product-available" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="true">Disponible</option>
+                            <option value="false">Pré-commande</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Prix (€) *</label>
+                        <input type="number" step="0.01" id="product-price" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Prix original (€) *</label>
+                        <input type="number" step="0.01" id="product-originalPrice" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de pages *</label>
+                        <input type="number" id="product-pages" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre d'exercices *</label>
+                        <input type="number" id="product-exercises" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bonus inclus *</label>
+                        <input type="text" id="product-bonus" required placeholder="Ex: Templates + Checklist" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Problème (accroche) *</label>
+                        <textarea id="product-problem" rows="2" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Solution (promesse) *</label>
+                        <textarea id="product-solution" rows="2" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Témoignage client</label>
+                        <textarea id="product-testimonial" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Auteur du témoignage</label>
+                        <input type="text" id="product-testimonialAuthor" placeholder="Ex: Sophie, 38 ans" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">URL de l'image de couverture</label>
+                        <input type="text" id="product-coverImage" placeholder="covers/mon-ebook.jpg" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="col-span-2 flex gap-4">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="product-bestseller" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                            <span class="text-sm font-medium text-gray-700">🔥 Best-seller</span>
+                        </label>
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="product-featured" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                            <span class="text-sm font-medium text-gray-700">⭐ Coup de cœur</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-4 border-t border-gray-200">
+                    <button type="button" onclick="saveProduct()" class="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors">
+                        💾 Enregistrer
+                    </button>
+                    <button type="button" onclick="closeProductModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold transition-colors">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Édition Bundle -->
+    <div id="bundle-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
+                <h3 class="text-2xl font-bold text-gray-900" id="bundle-modal-title">Nouveau Bundle</h3>
+                <button onclick="closeBundleModal()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                    <span class="text-2xl text-gray-600">×</span>
+                </button>
+            </div>
+
+            <form id="bundle-form" class="p-6 space-y-4">
+                <input type="hidden" id="bundle-id">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nom du Bundle *</label>
+                        <input type="text" id="bundle-name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                        <textarea id="bundle-description" rows="2" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Prix du Bundle (€) *</label>
+                        <input type="number" step="0.01" id="bundle-price" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Prix total sans bundle (€)</label>
+                        <input type="number" step="0.01" id="bundle-originalPrice" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Produits inclus * (minimum 2)</label>
+                        <div id="bundle-products-checkboxes" class="space-y-2 border border-gray-300 rounded-lg p-4 max-h-60 overflow-y-auto">
+                            <!-- Les checkboxes seront générées dynamiquement -->
+                        </div>
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Badge promotionnel</label>
+                        <input type="text" id="bundle-badge" placeholder="Ex: -40% 🎁" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div class="col-span-2 flex gap-4">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="bundle-featured" class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500">
+                            <span class="text-sm font-medium text-gray-700">⭐ Mise en avant</span>
+                        </label>
+
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="bundle-limitedTime" class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500">
+                            <span class="text-sm font-medium text-gray-700">⏰ Offre limitée</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-4 border-t border-gray-200">
+                    <button type="button" onclick="saveBundle()" class="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-colors">
+                        💾 Enregistrer le Bundle
+                    </button>
+                    <button type="button" onclick="closeBundleModal()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold transition-colors">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Base de données locale (localStorage)
+        let data = {
+            products: [],
+            bundles: [],
+            categories: [],
+            siteSettings: {}
+        };
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderProducts();
+            renderBundles();
+            loadSettings();
+        });
+
+        // Chargement des données
+        function loadData() {
+            const savedData = localStorage.getItem('ebook-cms-data');
+            if (savedData) {
+                data = JSON.parse(savedData);
+            } else {
+                // Données par défaut (exemple avec quelques produits)
+                data = {
+                    products: [
+                        {
+                            id: Date.now(),
+                            title: "Les 7 Systèmes Pour Ne Plus Courir Après le Temps",
+                            subtitle: "Maîtrisez votre quotidien en 30 jours",
+                            category: "adultes",
+                            price: 19.90,
+                            originalPrice: 29.90,
+                            pages: 67,
+                            exercises: 15,
+                            bonus: "Templates + Checklist quotidienne",
+                            available: true,
+                            featured: true,
+                            bestseller: true,
+                            problem: "Vous courez après le temps et n'arrivez jamais à tout faire ?",
+                            solution: "7 systèmes éprouvés pour gagner 2h par jour",
+                            testimonial: "J'ai retrouvé du temps pour moi et ma famille. Révolutionnaire !",
+                            testimonialAuthor: "Sophie, 38 ans",
+                            coverImage: "covers/7-systemes.jpg",
+                            rating: 4.9,
+                            reviews: 342
+                        }
+                    ],
+                    bundles: [],
+                    siteSettings: {
+                        siteName: "Eveil",
+                        tagline: "Transformez votre vie",
+                        heroTitle: "Decouvrez votre prochaine lecture",
+                        heroSubtitle: "Des ebooks pratiques pour résoudre vos défis quotidiens.",
+                        supportEmail: "support@ebooksuccess.com"
+                    }
+                };
+                saveData();
+            }
+        }
+
+        // Sauvegarde des données
+        function saveData() {
+            localStorage.setItem('ebook-cms-data', JSON.stringify(data));
+        }
+
+        // Gestion des tabs
+        function switchTab(tabName) {
+            // Cacher tous les contenus
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Retirer la classe active de tous les onglets
+            document.querySelectorAll('[id^="tab-"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-600');
+            });
+
+            // Afficher le contenu sélectionné
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Activer l'onglet
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('tab-active');
+            activeTab.classList.remove('text-gray-600');
+        }
+
+        // Affichage des produits
+        function renderProducts() {
+            const container = document.getElementById('products-list');
+            container.innerHTML = '';
+
+            if (data.products.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Aucun produit pour le moment. Cliquez sur "+ Nouveau Produit" pour commencer.</p>';
+                return;
+            }
+
+            data.products.forEach(product => {
+                const card = `
+                    <div class="bg-gray-50 rounded-lg p-4 flex items-center justify-between hover:bg-gray-100 transition-colors">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <h3 class="font-bold text-gray-900">${product.title}</h3>
+                                ${product.bestseller ? '<span class="px-2 py-1 bg-red-100 text-red-600 text-xs font-bold rounded">🔥 Best-seller</span>' : ''}
+                                ${product.featured ? '<span class="px-2 py-1 bg-green-100 text-green-600 text-xs font-bold rounded">⭐ Featured</span>' : ''}
+                                ${!product.available ? '<span class="px-2 py-1 bg-yellow-100 text-yellow-600 text-xs font-bold rounded">Pré-commande</span>' : ''}
+                            </div>
+                            <p class="text-sm text-gray-600">${product.subtitle}</p>
+                            <div class="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                                <span>📚 ${product.category}</span>
+                                <span>💰 ${product.price}€</span>
+                                <span>📄 ${product.pages} pages</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="editProduct(${product.id})" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition-colors">
+                                ✏️ Modifier
+                            </button>
+                            <button onclick="deleteProduct(${product.id})" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-colors">
+                                🗑️ Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        // Nouveau produit
+        function addNewProduct() {
+            document.getElementById('modal-title').textContent = 'Nouveau Produit';
+            document.getElementById('product-form').reset();
+            document.getElementById('product-id').value = '';
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        // Édition produit
+        function editProduct(id) {
+            const product = data.products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('modal-title').textContent = 'Modifier le Produit';
+            document.getElementById('product-id').value = product.id;
+            document.getElementById('product-title').value = product.title;
+            document.getElementById('product-subtitle').value = product.subtitle;
+            document.getElementById('product-category').value = product.category;
+            document.getElementById('product-price').value = product.price;
+            document.getElementById('product-originalPrice').value = product.originalPrice;
+            document.getElementById('product-pages').value = product.pages;
+            document.getElementById('product-exercises').value = product.exercises;
+            document.getElementById('product-bonus').value = product.bonus;
+            document.getElementById('product-problem').value = product.problem;
+            document.getElementById('product-solution').value = product.solution;
+            document.getElementById('product-testimonial').value = product.testimonial || '';
+            document.getElementById('product-testimonialAuthor').value = product.testimonialAuthor || '';
+            document.getElementById('product-coverImage').value = product.coverImage || '';
+            document.getElementById('product-available').value = product.available.toString();
+            document.getElementById('product-bestseller').checked = product.bestseller || false;
+            document.getElementById('product-featured').checked = product.featured || false;
+
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        // Sauvegarde produit
+        function saveProduct() {
+            const id = document.getElementById('product-id').value;
+            const productData = {
+                title: document.getElementById('product-title').value,
+                subtitle: document.getElementById('product-subtitle').value,
+                category: document.getElementById('product-category').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                originalPrice: parseFloat(document.getElementById('product-originalPrice').value),
+                pages: parseInt(document.getElementById('product-pages').value),
+                exercises: parseInt(document.getElementById('product-exercises').value),
+                bonus: document.getElementById('product-bonus').value,
+                problem: document.getElementById('product-problem').value,
+                solution: document.getElementById('product-solution').value,
+                testimonial: document.getElementById('product-testimonial').value,
+                testimonialAuthor: document.getElementById('product-testimonialAuthor').value,
+                coverImage: document.getElementById('product-coverImage').value,
+                available: document.getElementById('product-available').value === 'true',
+                bestseller: document.getElementById('product-bestseller').checked,
+                featured: document.getElementById('product-featured').checked,
+                rating: 4.8,
+                reviews: Math.floor(Math.random() * 400) + 100
+            };
+
+            if (id) {
+                // Modification
+                const index = data.products.findIndex(p => p.id == id);
+                data.products[index] = { ...data.products[index], ...productData };
+            } else {
+                // Nouveau
+                productData.id = Date.now();
+                data.products.push(productData);
+            }
+
+            saveData();
+            renderProducts();
+            closeProductModal();
+            alert('✅ Produit enregistré avec succès !');
+        }
+
+        // Suppression produit
+        function deleteProduct(id) {
+            if (!confirm('Voulez-vous vraiment supprimer ce produit ?')) return;
+            data.products = data.products.filter(p => p.id !== id);
+            saveData();
+            renderProducts();
+            alert('🗑️ Produit supprimé');
+        }
+
+        // Fermer modal produit
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        // ============================================
+        // GESTION DES BUNDLES
+        // ============================================
+
+        // Affichage des bundles
+        function renderBundles() {
+            const container = document.getElementById('bundles-list');
+            container.innerHTML = '';
+
+            if (data.bundles.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Aucun bundle pour le moment. Cliquez sur "+ Nouveau Bundle" pour créer un pack promotionnel.</p>';
+                return;
+            }
+
+            data.bundles.forEach(bundle => {
+                const totalOriginalPrice = bundle.originalPrice || calculateBundleOriginalPrice(bundle.productIds);
+                const discount = totalOriginalPrice > 0 ? Math.round(((totalOriginalPrice - bundle.price) / totalOriginalPrice) * 100) : 0;
+                const includedProducts = bundle.productIds.map(id => {
+                    const product = data.products.find(p => p.id === id);
+                    return product ? product.title : 'Produit introuvable';
+                }).join(', ');
+
+                const card = `
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-4 border border-purple-200 hover:shadow-md transition-all">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="font-bold text-gray-900 text-lg">${bundle.name}</h3>
+                                    ${bundle.featured ? '<span class="px-2 py-1 bg-purple-500 text-white text-xs font-bold rounded">⭐ Mise en avant</span>' : ''}
+                                    ${bundle.limitedTime ? '<span class="px-2 py-1 bg-orange-500 text-white text-xs font-bold rounded">⏰ Offre limitée</span>' : ''}
+                                    ${bundle.badge ? `<span class="px-2 py-1 bg-green-500 text-white text-xs font-bold rounded">${bundle.badge}</span>` : ''}
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">${bundle.description}</p>
+                                <div class="flex items-center gap-4 text-sm text-gray-700 mb-2">
+                                    <span class="font-semibold text-purple-700">💰 ${bundle.price}€</span>
+                                    <span class="line-through text-gray-400">${totalOriginalPrice.toFixed(2)}€</span>
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 font-bold rounded">-${discount}%</span>
+                                    <span>📦 ${bundle.productIds.length} produits</span>
+                                </div>
+                                <div class="text-xs text-gray-500 bg-white rounded px-2 py-1 inline-block">
+                                    <strong>Inclus:</strong> ${includedProducts}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 ml-4">
+                                <button onclick="editBundle(${bundle.id})" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-semibold transition-colors">
+                                    ✏️ Modifier
+                                </button>
+                                <button onclick="deleteBundle(${bundle.id})" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-colors">
+                                    🗑️ Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        // Calculer le prix original total d'un bundle
+        function calculateBundleOriginalPrice(productIds) {
+            return productIds.reduce((total, id) => {
+                const product = data.products.find(p => p.id === id);
+                return total + (product ? product.originalPrice : 0);
+            }, 0);
+        }
+
+        // Générer les checkboxes des produits pour le bundle
+        function generateProductCheckboxes(selectedIds = []) {
+            const container = document.getElementById('bundle-products-checkboxes');
+            container.innerHTML = '';
+
+            if (data.products.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Aucun produit disponible. Créez d\'abord des produits.</p>';
+                return;
+            }
+
+            data.products.forEach(product => {
+                const isChecked = selectedIds.includes(product.id);
+                const checkbox = `
+                    <label class="flex items-center gap-2 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                        <input 
+                            type="checkbox" 
+                            value="${product.id}" 
+                            ${isChecked ? 'checked' : ''}
+                            class="bundle-product-checkbox w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                        >
+                        <div class="flex-1">
+                            <span class="text-sm font-medium text-gray-900">${product.title}</span>
+                            <span class="text-xs text-gray-500 ml-2">(${product.price}€)</span>
+                        </div>
+                    </label>
+                `;
+                container.innerHTML += checkbox;
+            });
+        }
+
+        // Nouveau bundle
+        function addNewBundle() {
+            if (data.products.length < 2) {
+                alert('⚠️ Vous devez avoir au moins 2 produits pour créer un bundle.');
+                return;
+            }
+
+            document.getElementById('bundle-modal-title').textContent = 'Nouveau Bundle';
+            document.getElementById('bundle-form').reset();
+            document.getElementById('bundle-id').value = '';
+            generateProductCheckboxes();
+            document.getElementById('bundle-modal').classList.remove('hidden');
+        }
+
+        // Édition bundle
+        function editBundle(id) {
+            const bundle = data.bundles.find(b => b.id === id);
+            if (!bundle) return;
+
+            document.getElementById('bundle-modal-title').textContent = 'Modifier le Bundle';
+            document.getElementById('bundle-id').value = bundle.id;
+            document.getElementById('bundle-name').value = bundle.name;
+            document.getElementById('bundle-description').value = bundle.description;
+            document.getElementById('bundle-price').value = bundle.price;
+            document.getElementById('bundle-originalPrice').value = bundle.originalPrice || calculateBundleOriginalPrice(bundle.productIds);
+            document.getElementById('bundle-badge').value = bundle.badge || '';
+            document.getElementById('bundle-featured').checked = bundle.featured || false;
+            document.getElementById('bundle-limitedTime').checked = bundle.limitedTime || false;
+
+            generateProductCheckboxes(bundle.productIds);
+            document.getElementById('bundle-modal').classList.remove('hidden');
+        }
+
+        // Sauvegarde bundle
+        function saveBundle() {
+            const id = document.getElementById('bundle-id').value;
+            
+            // Récupérer les produits sélectionnés
+            const selectedCheckboxes = document.querySelectorAll('.bundle-product-checkbox:checked');
+            const productIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+
+            // Validation
+            if (productIds.length < 2) {
+                alert('⚠️ Veuillez sélectionner au moins 2 produits pour le bundle.');
+                return;
+            }
+
+            const bundleData = {
+                name: document.getElementById('bundle-name').value,
+                description: document.getElementById('bundle-description').value,
+                price: parseFloat(document.getElementById('bundle-price').value),
+                originalPrice: parseFloat(document.getElementById('bundle-originalPrice').value) || calculateBundleOriginalPrice(productIds),
+                productIds: productIds,
+                badge: document.getElementById('bundle-badge').value,
+                featured: document.getElementById('bundle-featured').checked,
+                limitedTime: document.getElementById('bundle-limitedTime').checked
+            };
+
+            if (id) {
+                // Modification
+                const index = data.bundles.findIndex(b => b.id == id);
+                data.bundles[index] = { ...data.bundles[index], ...bundleData };
+            } else {
+                // Nouveau
+                bundleData.id = Date.now();
+                data.bundles.push(bundleData);
+            }
+
+            saveData();
+            renderBundles();
+            closeBundleModal();
+            alert('✅ Bundle enregistré avec succès !');
+        }
+
+        // Suppression bundle
+        function deleteBundle(id) {
+            if (!confirm('Voulez-vous vraiment supprimer ce bundle ?')) return;
+            data.bundles = data.bundles.filter(b => b.id !== id);
+            saveData();
+            renderBundles();
+            alert('🗑️ Bundle supprimé');
+        }
+
+        // Fermer modal bundle
+        function closeBundleModal() {
+            document.getElementById('bundle-modal').classList.add('hidden');
+        }
+
+        // ============================================
+        // PARAMÈTRES
+        // ============================================
+
+        function loadSettings() {
+            document.getElementById('setting-siteName').value = data.siteSettings.siteName || '';
+            document.getElementById('setting-tagline').value = data.siteSettings.tagline || '';
+            document.getElementById('setting-heroTitle').value = data.siteSettings.heroTitle || '';
+            document.getElementById('setting-heroSubtitle').value = data.siteSettings.heroSubtitle || '';
+            document.getElementById('setting-supportEmail').value = data.siteSettings.supportEmail || '';
+        }
+
+        function saveSettings() {
+            data.siteSettings = {
+                siteName: document.getElementById('setting-siteName').value,
+                tagline: document.getElementById('setting-tagline').value,
+                heroTitle: document.getElementById('setting-heroTitle').value,
+                heroSubtitle: document.getElementById('setting-heroSubtitle').value,
+                supportEmail: document.getElementById('setting-supportEmail').value
+            };
+            saveData();
+            alert('✅ Paramètres sauvegardés !');
+        }
+
+        // ============================================
+        // IMPORT / EXPORT
+        // ============================================
+
+        function exportData() {
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'products.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Fichier téléchargé ! Placez-le dans votre projet.');
+        }
+
+        function importData() {
+            const file = document.getElementById('import-file').files[0];
+            if (!file) {
+                alert('Veuillez sélectionner un fichier');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    data = imported;
+                    saveData();
+                    renderProducts();
+                    renderBundles();
+                    loadSettings();
+                    alert('✅ Données importées avec succès !');
+                } catch (error) {
+                    alert('❌ Erreur lors de l\'import : fichier invalide');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
